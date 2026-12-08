@@ -72,11 +72,18 @@ jobs:
             echo ".env not found, skipping"
           fi
 
+      # Temporary: plan falls back to AWS_ROLE_ARN until every root defines AWS_PLAN_ROLE_ARN.
+      - name: Warn about missing plan role
+        if: (contains(matrix.providers, 'registry.terraform.io/hashicorp/aws') || contains(matrix.providers, 'registry.terraform.io/hashicorp/awscc')) && env.AWS_PLAN_ROLE_ARN == ''
+        env:
+          TF_ROOT: ${{ matrix.path }}
+        run: echo "::warning::AWS_PLAN_ROLE_ARN is not set for ${TF_ROOT}; plan falls back to AWS_ROLE_ARN. Set a read-only role in .github/env.d/${TF_ROOT}/.env."
+
       - name: Configure AWS Credentials
         if: contains(matrix.providers, 'registry.terraform.io/hashicorp/aws') || contains(matrix.providers, 'registry.terraform.io/hashicorp/awscc')
         uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         with:
-          role-to-assume: ${{ env.AWS_PLAN_ROLE_ARN }}
+          role-to-assume: ${{ env.AWS_PLAN_ROLE_ARN || env.AWS_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
 
       - name: Configure Azure Credentials
