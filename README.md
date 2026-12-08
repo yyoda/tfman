@@ -208,9 +208,12 @@ Create a directory for each Terraform root under `environments/`. Each directory
 Example `.env` for AWS (placed in `.github/env.d/<path>/.env`):
 
 ```
+AWS_PLAN_ROLE_ARN=arn:aws:iam::<account-id>:role/<plan-role-name>
 AWS_ROLE_ARN=arn:aws:iam::<account-id>:role/<role-name>
 AWS_REGION=<region>
 ```
+
+`AWS_PLAN_ROLE_ARN` is used by every `terraform plan` (PRReview, PRComment plan, ManualOps plan, DriftDetection) and should be a read-only role; `AWS_ROLE_ARN` is used only by `apply`. Both are required for AWS roots; there is no fallback. Until a read-only role exists, set both to the same ARN.
 
 Example `.env` for Azure (placed in `.github/env.d/<path>/.env`):
 
