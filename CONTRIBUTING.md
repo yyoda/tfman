@@ -14,13 +14,25 @@ Everything under `.github/tfman/` ships except `.github/tfman/tests/`, which is 
 
 Keep `.github/workflows/README.md` limited to documenting what's in that list — anything else (a maintainer-only workflow, a dev script, a test fixture) belongs here instead, so it doesn't leak into every consumer repo's copy of that README.
 
+## Third-party actions and downloaded tools
+
+Every `uses:` reference in `.github/workflows/` is pinned to a full commit SHA, with the human-readable version as a trailing comment (for example `uses: actions/checkout@<40-hex-sha> # v5`). Tags are mutable, so a tag alone cannot guarantee what runs with `id-token: write`.
+
+To add or update an action, in a normal PR:
+
+1. Resolve the tag to its commit. For an annotated tag, peel it to the commit it points at (`git/ref/tags/<tag>`, then `git/tags/<sha>` if the object type is `tag`), and use the **commit** SHA, never the tag-object SHA.
+2. Check that the commit exists in the action's official repository and that its date and message match the release you intend to use.
+3. Put the SHA in `uses:` and the version in the comment, then review the diff against the previous pin.
+
+Tools downloaded in `run:` steps must be verified against a pinned checksum rather than piped into a shell (see the actionlint install in `lint-workflows.yml`).
+
 ## LintWorkflows
 
 - **PURPOSE**:
     - Statically checks the workflow files themselves with [actionlint](https://github.com/rhysd/actionlint) whenever `.github/workflows/**` changes.
 - **BEHAVIOR**:
     - Validates workflow syntax, expression types, `needs`/`outputs` wiring and action inputs, and runs `shellcheck` on every `run:` block.
-    - Fails the PR on any finding. The actionlint version is pinned in the workflow (`ACTIONLINT_VERSION`).
+    - Fails the PR on any finding. The actionlint version and the SHA256 of its release archive are pinned in the workflow (`ACTIONLINT_VERSION`, `ACTIONLINT_SHA256`).
 
 This workflow is not in `WORKFLOW_FILES`, so it never ships to consumer repos.
 
