@@ -72,9 +72,11 @@ jobs:
         run: |
           # Get PR info (baseRefOid, headRefOid, baseRefName)
           PR_DATA=$(gh pr view ${{ github.event.issue.number }} --repo ${{ github.repository }} --json baseRefOid,headRefOid,baseRefName)
-          echo "base_sha=$(echo "$PR_DATA" | jq -r .baseRefOid)" >> "$GITHUB_OUTPUT"
-          echo "head_sha=$(echo "$PR_DATA" | jq -r .headRefOid)" >> "$GITHUB_OUTPUT"
-          echo "base_ref=$(echo "$PR_DATA" | jq -r .baseRefName)" >> "$GITHUB_OUTPUT"
+          {
+            echo "base_sha=$(echo "$PR_DATA" | jq -r .baseRefOid)"
+            echo "head_sha=$(echo "$PR_DATA" | jq -r .headRefOid)"
+            echo "base_ref=$(echo "$PR_DATA" | jq -r .baseRefName)"
+          } >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
