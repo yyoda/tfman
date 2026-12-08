@@ -213,7 +213,7 @@ AWS_ROLE_ARN=arn:aws:iam::<account-id>:role/<role-name>
 AWS_REGION=<region>
 ```
 
-`AWS_PLAN_ROLE_ARN` is used by every `terraform plan` (PRReview, PRComment plan, ManualOps plan, DriftDetection) and should be a read-only role; `AWS_ROLE_ARN` is used only by `apply`. `AWS_PLAN_ROLE_ARN` is optional: when it is empty or unset, `plan` falls back to `AWS_ROLE_ARN`, so existing roots keep working, and the run shows a warning for each root that still relies on the fallback. The fallback is temporary and will be removed once all roots define it. Set it to a read-only role to separate plan from apply. To find roots that have not been migrated yet: `grep -rL AWS_PLAN_ROLE_ARN .github/env.d --include=.env`.
+`AWS_PLAN_ROLE_ARN` is used by every `terraform plan` (PRReview, PRComment plan, ManualOps plan, DriftDetection) and should be a read-only role; `AWS_ROLE_ARN` is used only by `apply`. Set both for AWS roots. If `AWS_PLAN_ROLE_ARN` is missing, `plan` fails at `Configure AWS Credentials`; if `AWS_ROLE_ARN` is missing, `apply` runs with the plan role and fails when that role is read-only. Until a read-only role exists, set both to the same ARN.
 
 Example `.env` for Azure (placed in `.github/env.d/<path>/.env`):
 
