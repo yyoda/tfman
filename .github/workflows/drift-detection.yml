@@ -9,8 +9,9 @@ concurrency:
   group: ${{ github.workflow }}
   cancel-in-progress: false
 
+# Least privilege by default; each job declares what it needs.
+# Only the drift-detection job (cloud credentials) gets id-token: write.
 permissions:
-  id-token: write
   contents: read
 
 env:
@@ -18,6 +19,8 @@ env:
 
 jobs:
   list-targets:
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.set-matrix.outputs.matrix }}
@@ -37,6 +40,9 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
   drift-detection:
+    permissions:
+      id-token: write
+      contents: read
     needs: list-targets
     if: needs.list-targets.outputs.matrix != '' && fromJson(needs.list-targets.outputs.matrix).include[0] != null
     runs-on: ubuntu-latest
