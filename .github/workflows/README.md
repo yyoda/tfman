@@ -88,7 +88,7 @@ User authorization is managed via the `APPLIERS` GitHub Actions repository varia
 - Add or remove GitHub usernames in this JSON array to grant or revoke `APPLIERS` permissions.
 - If the variable is not set or the user is not listed, they default to the `planner` role (apply operations are blocked).
 
-`plan` runs with the same cloud identity as `apply` unless the OIDC role's trust policy / permissions are scoped; use a read-only role or a separate role for plan where possible.
+For AWS, `plan` uses `AWS_PLAN_ROLE_ARN` and `apply` uses `AWS_ROLE_ARN`; set both. A missing `AWS_PLAN_ROLE_ARN` makes `plan` fail, and a missing `AWS_ROLE_ARN` makes `apply` run with the plan role (it fails if that role is read-only). Scope the plan role's trust policy and permissions for read-only plan access. Azure and GCP still use a single identity.
 
 #### Repository Settings
 - **Enable "Always suggest updating pull request branches"** (Settings > General > Pull Requests; `allow_update_branch`). `$terraform apply` is rejected while a PR branch is behind its base branch (see the stale branch guard under PRComment), and this setting shows an **Update branch** button on every PR that is behind, which is the quickest way to recover.
