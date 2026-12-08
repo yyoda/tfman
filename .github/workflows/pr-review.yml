@@ -155,6 +155,32 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
+  lint:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.has-changes == 'true'
+    runs-on: ubuntu-latest
+    name: lint on ${{ matrix.path }}
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.detect-changes.outputs.matrix) }}
+
+    defaults:
+      run:
+        working-directory: ${{ matrix.path }}
+
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - name: Compute artifact slug
+        id: slug
+        env:
+          TF_ROOT: ${{ matrix.path }}
+        run: |
+          HASH=$(printf '%s' "$TF_ROOT" | sha256sum)
+          printf 'clean_path=%s-%s\n' "${TF_ROOT//\//-}" "${HASH:0:8}" >> "$GITHUB_OUTPUT"
+
       - name: Setup Trivy
         if: ${{ !cancelled() && hashFiles('trivy.yaml') != '' }}
         uses: aquasecurity/setup-trivy@81e514348e19b6112ce2a7e3ecbafe19c1e1f567 # v0.3.1
@@ -186,7 +212,7 @@ jobs:
         if: ${{ !cancelled() && hashFiles('trivy.yaml') != '' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: trivy-${{ steps.meta.outputs.clean_path }}
+          name: trivy-${{ steps.slug.outputs.clean_path }}
           path: ${{ matrix.path }}/trivy-report.json
           if-no-files-found: ignore
           retention-days: 3
