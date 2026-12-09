@@ -103,16 +103,9 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-tf-plugin-
 
-      - name: Read Terraform Version
-        id: tf-version
-        run: echo "version=$(cat .terraform-version)" >> "$GITHUB_OUTPUT"
+      - name: Install Terraform
+        run: node "$GITHUB_WORKSPACE/.github/tfman/cli/index.mjs" install-terraform --version-file .terraform-version
         working-directory: ${{ matrix.path }}
-
-      - name: Setup Terraform
-        uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
-        with:
-          terraform_version: ${{ steps.tf-version.outputs.version }}
-          terraform_wrapper: false
 
       - name: Terraform Init
         run: terraform init -input=false

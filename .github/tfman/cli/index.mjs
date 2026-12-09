@@ -7,9 +7,15 @@ import { run as runOperateCommand } from './commands/operate-command.mjs';
 import { run as runWriteResult } from './commands/write-result.mjs';
 import { run as runCheckBaseAncestry } from './commands/check-base-ancestry.mjs';
 
+import { run as runInstallTerraform } from './commands/install-terraform.mjs';
+
 // Commands share parsing and error handling; each declares its string options
 // and whether its return value belongs on stdout.
 const commands = {
+  'install-terraform': {
+    run: runInstallTerraform,
+    options: ['version-file', 'install-dir'],
+  },
   'detect-changes': {
     run: runDetectChanges,
     options: ['base', 'head', 'deps-file', 'output', 'root'],

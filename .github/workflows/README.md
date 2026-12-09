@@ -357,3 +357,9 @@ Example:
 .terraform
 node_modules
 ```
+
+## Terraform CLI verification
+
+The installer verifies GPG-signed SHA256SUMS against the pinned HashiCorp primary fingerprint, then checks the downloaded zip's SHA256 before extracting Terraform. Every error fails closed. Only Linux amd64 and arm64 are supported; runners require Node.js, gpg, and unzip. See [signing key rotation](../tfman/keys/README.md) for the pinned key and rotation procedure.
+
+The runner, earlier steps and Actions in the job, PATH and environment variables, the code under `.github/tfman/`, and the workflow files themselves are trusted. Verification defends against tampering with the download/distribution path (the releases host, mirrors, and MITM) and unexpected release content. It does not defend against an attacker who can already run code in the job or modify the repository; branch rulesets and required review cover that boundary. No online key-revocation check is performed: the pinned key file is the revocation authority. Supported versions are versions published with that signature file (`.72D7468F.sig`).
